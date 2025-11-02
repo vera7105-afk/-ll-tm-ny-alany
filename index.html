@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Egyszerű mondat elemzése — gyakorló</title>
+<style>
+:root{
+  --bg:#fff7f2;--peach-100:#fff0e6;--peach-300:#f5c8a0;--peach-500:#f38b2a;
+  --peach-600:#d97706;--muted:#6b7280;--card:#ffffff;--shadow:0 8px 24px rgba(17,24,39,0.06);
+  --round:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,var(--bg),#fff);color:#1f2937;padding:18px}
+
+/* top */
+.topbar{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:12px;background:linear-gradient(180deg,var(--peach-300),var(--peach-500));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;box-shadow:var(--shadow)}
+.title h1{margin:0;font-size:18px;color:var(--peach-600)}
+.title p{margin:0;font-size:13px;color:var(--muted)}
+.score-pill{background:var(--card);padding:8px 14px;border-radius:999px;box-shadow:var(--shadow);font-weight:700;color:var(--peach-600)}
+
+/* tabs */
+.tab-row{max-width:1200px;margin:18px auto;display:flex;justify-content:center;gap:12px}
+.tab{padding:10px 18px;border-radius:999px;background:var(--card);border:1px solid rgba(0,0,0,0.04);cursor:pointer;color:var(--muted);font-weight:700;box-shadow:var(--shadow)}
+.tab.active{background:var(--peach-500);color:white}
+
+/* card */
+.card{max-width:1200px;margin:12px auto;padding:20px;border-radius:var(--round);background:var(--card);box-shadow:var(--shadow)}
+.hint{background:#FEF3C7;border:1px dashed #FDE68A;padding:12px;border-radius:10px;color:#735C03;margin-bottom:14px;font-size:13px}
+
+/* sentence area */
+.sentence-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.sentence-label{font-size:13px;color:var(--muted)}
+.sentence-text{font-size:22px;margin:8px 0;color:#0b1220}
+
+/* inputs & buttons */
+.inputs{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.input{flex:1;min-width:240px;display:flex;flex-direction:column}
+label{font-size:13px;color:var(--muted);margin-bottom:8px}
+input[type=text]{width:100%;padding:12px;border-radius:12px;border:1px solid #f2e7df;background:#fff;font-size:16px}
+.actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{background:#fff;border:1px solid var(--peach-300);color:var(--peach-600);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+.btn.primary{background:var(--peach-500);color:#fff;border:none}
+.feedback{margin-top:12px;font-weight:700;min-height:24px}
+
+/* choices */
+.choice-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.choice{background:#fff7f0;border:1px solid rgba(0,0,0,0.04);padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:700;color:#4a2f0f}
+.choice.selected{background:#ffd8b6}
+.choice.correct{background:#dff6e6;border-color:#2f9e44;color:#0f5132}
+.choice.wrong{background:#ffe6e6;border-color:#d92d20;color:#7a2116}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="logo">ME</div>
+    <div class="title"><h1>Egyszerű mondat elemzése</h1><p>Gyakorló — 3 szint</p></div>
+  </div>
+  <div class="score-pill">Pont: <span id="score">0</span></div>
+</div>
+
+<div class="tab-row">
+  <div class="tab active" data-tab="1" onclick="openTab(1)">1. Állítmány / Alany</div>
+  <div class="tab" data-tab="2" onclick="openTab(2)">2. Állítmány fajtája</div>
+  <div class="tab" data-tab="3" onclick="openTab(3)">3. Alany fajtája</div>
+</div>
+
+<div class="card">
+  <div class="hint">1. Írd be az állítmányt és az alanyt • 2. Válaszd ki a fajtákat</div>
+
+  <!-- 1. szint -->
+  <div id="tab-1" class="tab-panel">
+    <div class="sentence-row">
+      <div>
+        <div class="sentence-label">Mondat</div>
+        <div class="sentence-text" id="sentence1"></div>
+      </div>
+    </div>
+    <div class="inputs">
+      <div class="input"><label>Állítmány</label><input id="predInput" type="text"></div>
+      <div class="input"><label>Alany</label><input id="subjInput" type="text"></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="check1Btn">Ellenőrzés</button>
+      <button class="btn" id="show1Btn">Mutasd a megoldást</button>
+      <button class="btn" id="next1Btn">Következő</button>
+    </div>
+    <div id="feedback1" class="feedback"></div>
+  </div>
+
+  <!-- 2. szint -->
+  <div id="tab-2" class="tab-panel" style="display:none">
+    <div class="sentence-row"><div><div class="sentence-label">Mondat</div><div class="sentence-text" id="sentence2"></div></div></div>
+    <div class="choice-row" id="choices2">
+      <div class="choice" data-val="igei" onclick="pick2(this,'igei')">Egyszerű (igei)</div>
+      <div class="choice" data-val="osszetett_nevszo" onclick="pick2(this,'osszetett_nevszo')">Összetett (névszói)</div>
+      <div class="choice" data-val="osszetett_nevszo_igei" onclick="pick2(this,'osszetett_nevszo_igei')">Összetett (névszói-igei)</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="check2Btn">Ellenőrzés</button>
+      <button class="btn" id="show2Btn">Mutasd a megoldást</button>
+      <button class="btn" id="next2Btn">Következő</button>
+    </div>
+    <div id="feedback2" class="feedback"></div>
+  </div>
+
+  <!-- 3. szint -->
+  <div id="tab-3" class="tab-panel" style="display:none">
+    <div class="sentence-row"><div><div class="sentence-label">Mondat</div><div class="sentence-text" id="sentence3"></div></div></div>
+    <div class="choice-row" id="choices3">
+      <div class="choice" data-val="hatarozott" onclick="pick3(this,'hatarozott')">Határozott</div>
+      <div class="choice" data-val="hatarozatlan" onclick="pick3(this,'hatarozatlan')">Határozatlan</div>
+      <div class="choice" data-val="altalanos" onclick="pick3(this,'altalanos')">Általános</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="check3Btn">Ellenőrzés</button>
+      <button class="btn" id="show3Btn">Mutasd a megoldást</button>
+      <button class="btn" id="next3Btn">Következő</button>
+    </div>
+    <div id="feedback3" class="feedback"></div>
+  </div>
+</div>
+
+<script>
+/* ====== adatbázis ====== */
+const DB = [ {text:"A kutya ugatott tegnap a kertben.", subject:"A kutya", predicate:"ugatott", predicateType:"igei", subjectType:"hatarozott"}, {text:"Péter focizott szerdán a barátaival.", subject:"Péter", predicate:"focizott", predicateType:"igei", subjectType:"hatarozott"}, {text:"Ti olvastok egy könyvet.", subject:"Ti", predicate:"olvastok", predicateType:"igei", subjectType:"hatarozott"}, {text:"Ők hallgatnak a padban.", subject:"Ők", predicate:"hallgatnak", predicateType:"igei", subjectType:"hatarozott"}, {text:"A lányok futnak a parkban.", subject:"A lányok", predicate:"futnak", predicateType:"igei", subjectType:"hatarozott"}, {text:"A szél vasárnap hirtelen fújt.", subject:"A szél", predicate:"fújt", predicateType:"igei", subjectType:"hatarozott"}, {text:"Én sütök egy tortát a nagymamámnak a születésnapjára.", subject:"Én", predicate:"sütök", predicateType:"igei", subjectType:"hatarozott"}, {text:"A madár Afrikába repült.", subject:"A madár", predicate:"repült", predicateType:"igei", subjectType:"hatarozott"}, {text:"Valaki halkan kopogott az ajtón az iskolában.", subject:"Valaki", predicate:"kopogott", predicateType:"igei", subjectType:"hatarozatlan"}, {text:"Bárki segíthet neki a feladat megoldásában.", subject:"Bárki", predicate:"segíthet", predicateType:"igei", subjectType:"altalanos"}, {text:"Néhányan hangosan nevetnek az bolt ablakánál.", subject:"Néhányan", predicate:"nevetnek", predicateType:"igei", subjectType:"hatarozatlan"}, {text:"Menni kell a vizsgára.", subject:"Menni", predicate:"kell", predicateType:"igei", subjectType:"hatarozott"}, {text:"Az ember sokat dolgozik.", subject:"Az ember", predicate:"dolgozik", predicateType:"igei", subjectType:"altalanos"}, {text:"Nem szabad dohányozni itt.", subject:"dohányozni", predicate:"nem szabad", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"Nagymamám macskája fekete.", subject:"macskája", predicate:"fekete", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"A ház nagy volt tavaly.", subject:"A ház", predicate:"nagy volt", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"Anna apukája kiváló mérnök.", subject:"apukája", predicate:"mérnök", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"A fiúk fáradtak lesznek.", subject:"A fiúk", predicate:"fáradtak lesznek", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"Ez nagyon érdekes.", subject:"Ez", predicate:"érdekes", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"A színes és virágos könyv vastag.", subject:"A könyv", predicate:"vastag", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"Az autó piros a buszmegállóban.", subject:"Az autó", predicate:"piros", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"Mi elégedettek vagyunk.", subject:"Mi", predicate:"elégedettek vagyunk", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"Valami igen fura.", subject:"Valami", predicate:"fura", predicateType:"osszetett_nevszo", subjectType:"hatarozatlan"}, {text:"Senki sem ügyes eléggé.", subject:"Senki", predicate:"sem ügyes", predicateType:"osszetett_nevszo", subjectType:"altalanos"}, {text:"Többen betegek voltak.", subject:"Többen", predicate:"betegek voltak", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozatlan"}, {text:"A fák levelei színesek.", subject:"A levelei", predicate:"színesek", predicateType:"osszetett_nevszo", subjectType:"hatarozott"}, {text:"A tenger nyugodt volt tegnap.", subject:"A tenger", predicate:"nyugodt volt", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"Pál orvos lett.", subject:"Pál", predicate:"orvos lett", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"A víz jéggé fagyott.", subject:"A víz", predicate:"fagyott", predicateType:"igei", subjectType:"hatarozott"}, {text:"A tanárnő elégedett maradt.", subject:"A tanárnő", predicate:"elégedett maradt", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"Én fáradtnak tűntem tegnap az iskolában.", subject:"Én", predicate:"tűntem", predicateType:"igei", subjectType:"hatarozott"}, {text:"A napok egyre jobban hosszabbá válnak.", subject:"A napok", predicate:"válnak", predicateType:"igei", subjectType:"hatarozott"}, {text:"A diákok okosabbnak bizonyultak.", subject:"A diákok", predicate:"bizonyultak", predicateType:"igei", subjectType:"hatarozott"}, {text:"Gabi nagyon mérges lett a színházban.", subject:"Gabi", predicate:"mérges lett", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozott"}, {text:"A döntés nehéznek bizonyult.", subject:"A döntés", predicate:"bizonylult", predicateType:"igei", subjectType:"hatarozott"}, {text:"Valaki eléggé titokzatos maradt.", subject:"Valaki", predicate:"maradt", predicateType:"igei", subjectType:"hatarozatlan"}, {text:"Bárki ismét sportolóvá válhat.", subject:"Bárki", predicate:"válhat", predicateType:"igei", subjectType:"altalanos"}, {text:"Néhányan dühösek maradtak a sportcsarnokban szerdán délután.", subject:"Néhányan", predicate:"dühösek maradtak", predicateType:"osszetett_nevszo_igei", subjectType:"hatarozatlan"}, {text:"Az ember sokszor dühös lesz.", subject:"Az ember", predicate:"dühös lesz", predicateType:"osszetett_nevszo_igei", subjectType:"altalanos"}, {text:"Nem érdemes lustának maradni.", subject:"maradni", predicate:"nem érdemes", predicateType:"osszetett_nevszo", subjectType:"hatarozott"} ];
+
+/* ====== segédfüggvény ====== */
+function norm(s){return String(s||"").toLowerCase().replace(/[.,!?;:()'"„”\-]/g,"").trim();}
+let totalScore=0; const scoreEl=document.getElementById("score");
+function updateScore(){scoreEl.textContent=totalScore;}
+function formatPredicate(t){return t==="igei"?"Egyszerű (igei)":t==="osszetett_nevszo"?"Összetett (névszói)":"Összetett (névszói-igei)";}
+function formatSubject(t){return t==="hatarozott"?"Határozott":t==="hatarozatlan"?"Határozatlan":"Általános";}
+
+/* ====== tabkezelés ====== */
+function openTab(n){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelector(`.tab[data-tab="${n}"]`).classList.add("active");
+  document.querySelectorAll(".tab-panel").forEach(p=>p.style.display="none");
+  document.getElementById("tab-"+n).style.display="block";
+  if(n===1) init1(); if(n===2) init2(); if(n===3) init3();
+}
+
+/* ====== 1. szint ====== */
+let idx1=0, answered1=false;
+function init1(){
+  idx1=Math.floor(Math.random()*DB.length);
+  sentence1.textContent=DB[idx1].text;
+  predInput.value=subjInput.value=""; feedback1.textContent="";
+  next1Btn.style.display="none";
+  answered1=false;
+}
+check1Btn.onclick=()=>{
+  if(answered1){feedback1.textContent="Erre a mondatra már nem jár pont."; feedback1.style.color="#b91c1c"; return;}
+  const p=norm(predInput.value), s=norm(subjInput.value);
+  const cp=norm(DB[idx1].predicate), cs=norm(DB[idx1].subject);
+  if(p===cp && (s===cs || cs.includes(s) || s.includes(cs))){
+    feedback1.textContent="✅ Elsőre mindkettő helyes! +1 pont";
+    feedback1.style.color="green"; totalScore++; updateScore();
+  } else {
+    let msg="❌ Helyes válasz: Állítmány = "+DB[idx1].predicate+", Alany = "+DB[idx1].subject;
+    feedback1.textContent=msg; feedback1.style.color="red";
+  }
+  answered1=true; next1Btn.style.display="inline-block";
+};
+show1Btn.onclick=()=>{feedback1.innerHTML=`Állítmány: ${DB[idx1].predicate}<br>Alany: ${DB[idx1].subject}`;next1Btn.style.display="inline-block";answered1=true;}
+next1Btn.onclick=init1;
+
+/* ====== 2. szint ====== */
+let idx2=0,firstClick2=true,answered2=false;
+function init2(){
+  idx2=Math.floor(Math.random()*DB.length);
+  sentence2.textContent=DB[idx2].text;
+  feedback2.textContent=""; next2Btn.style.display="none";
+  document.querySelectorAll("#choices2 .choice").forEach(c=>c.classList.remove("selected","correct","wrong"));
+  firstClick2=true; answered2=false;
+}
+function pick2(el,val){
+  if(answered2) return;
+  document.querySelectorAll("#choices2 .choice").forEach(c=>c.classList.remove("selected"));
+  el.classList.add("selected");
+  const correct=DB[idx2].predicateType;
+  if(firstClick2){
+    if(val===correct){el.classList.add("correct"); feedback2.textContent="✅ Elsőre helyes! +1 pont"; feedback2.style.color="green"; totalScore++; updateScore();}
+    else{el.classList.add("wrong"); document.querySelector(`#choices2 .choice[data-val='${correct}']`).classList.add("correct"); feedback2.textContent=`❌ Nem helyes. Helyes: ${formatPredicate(correct)}.`; feedback2.style.color="red";}
+    firstClick2=false; next2Btn.style.display="inline-block"; answered2=true;
+  }
+}
+check2Btn.onclick=()=>{feedback2.textContent="Az „Ellenőrzés” gomb után nem jár pont."; feedback2.style.color="#b91c1c"; answered2=true;}
+show2Btn.onclick=()=>{feedback2.textContent=`Állítmány fajtája: ${formatPredicate(DB[idx2].predicateType)}.`; next2Btn.style.display="inline-block"; answered2=true;}
+next2Btn.onclick=init2;
+
+/* ====== 3. szint ====== */
+let idx3=0,firstClick3=true,answered3=false;
+function init3(){
+  idx3=Math.floor(Math.random()*DB.length);
+  sentence3.textContent=DB[idx3].text;
+  feedback3.textContent=""; next3Btn.style.display="none";
+  document.querySelectorAll("#choices3 .choice").forEach(c=>c.classList.remove("selected","correct","wrong"));
+  firstClick3=true; answered3=false;
+}
+function pick3(el,val){
+  if(answered3) return;
+  document.querySelectorAll("#choices3 .choice").forEach(c=>c.classList.remove("selected"));
+  el.classList.add("selected");
+  const correct=DB[idx3].subjectType;
+  if(firstClick3){
+    if(val===correct){el.classList.add("correct"); feedback3.textContent="✅ Elsőre helyes! +1 pont"; feedback3.style.color="green"; totalScore++; updateScore();}
+    else{el.classList.add("wrong"); document.querySelector(`#choices3 .choice[data-val='${correct}']`).classList.add("correct"); feedback3.textContent=`❌ Nem helyes. Helyes: ${formatSubject(correct)}.`; feedback3.style.color="red";}
+    firstClick3=false; next3Btn.style.display="inline-block"; answered3=true;
+  }
+}
+check3Btn.onclick=()=>{feedback3.textContent="Az „Ellenőrzés” gomb után nem jár pont."; feedback3.style.color="#b91c1c"; answered3=true;}
+show3Btn.onclick=()=>{feedback3.textContent=`Alany fajtája: ${formatSubject(DB[idx3].subjectType)}.`; next3Btn.style.display="inline-block"; answered3=true;}
+next3Btn.onclick=init3;
+
+/* ====== indítás ====== */
+openTab(1);
+</script>
+</body>
+</html>
