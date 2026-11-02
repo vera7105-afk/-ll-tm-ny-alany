@@ -185,7 +185,7 @@ function pick2(el,val){
   const correct=DB[idx2].predicateType;
   if(firstClick2){
     if(val===correct){el.classList.add("correct"); feedback2.textContent="✅ Elsőre helyes! +1 pont"; feedback2.style.color="green"; totalScore++; updateScore();}
-    else{el.classList.add("wrong"); document.querySelector(`#choices2 .choice[data-val='${correct}']`).classList.add("correct"); feedback2.textContent=`❌ Nem helyes. Helyes: ${formatPredicate(correct)}.`; feedback2.style.color="red";}
+    else{el.classList.add("wrong"); document.querySelector(`#choices2 .choice[data-val='${correct}']`).classList.add("correct"); feedback2.textContent=`❌ Nem helyes! -1 pont. Helyes: ${formatPredicate(correct)}.`; feedback2.style.color="red"; totalScore--; updateScore();}
     firstClick2=false; next2Btn.style.display="inline-block"; answered2=true;
   }
 }
@@ -209,7 +209,7 @@ function pick3(el,val){
   const correct=DB[idx3].subjectType;
   if(firstClick3){
     if(val===correct){el.classList.add("correct"); feedback3.textContent="✅ Elsőre helyes! +1 pont"; feedback3.style.color="green"; totalScore++; updateScore();}
-    else{el.classList.add("wrong"); document.querySelector(`#choices3 .choice[data-val='${correct}']`).classList.add("correct"); feedback3.textContent=`❌ Nem helyes. Helyes: ${formatSubject(correct)}.`; feedback3.style.color="red";}
+    else{el.classList.add("wrong"); document.querySelector(`#choices3 .choice[data-val='${correct}']`).classList.add("correct"); feedback3.textContent=`❌ Nem helyes! -1 pont. Helyes: ${formatSubject(correct)}.`; feedback3.style.color="red"; totalScore--; updateScore();}
     firstClick3=false; next3Btn.style.display="inline-block"; answered3=true;
   }
 }
